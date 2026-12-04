@@ -11,8 +11,10 @@ import { profilesService } from '@/services/profiles.service'
 import { useToastStore } from '@/stores/toast.store'
 import type { EstadoPedido, Pedido, Perfil, Producto } from '@/types/database.types'
 import { formatCurrency, formatDate, getErrorMessage } from '@/utils/formatters'
+import OrderInvoiceDialog from '@/views/admin/OrderInvoiceDialog.vue'
 
 const orders = ref<Pedido[]>([])
+const invoiceOrder = ref<Pedido | null>(null)
 const customers = ref<Perfil[]>([])
 const products = ref<Producto[]>([])
 const query = ref('')
@@ -113,9 +115,10 @@ onMounted(() => load().catch((error) => toast.show('Error', getErrorMessage(erro
     <div class="mt-7 flex flex-col gap-3 sm:flex-row"><label class="relative flex-1"><Search class="absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-slate-400" /><input v-model="query" class="field pl-11" placeholder="Buscar por número o cliente..." /></label><select v-model="status" class="field sm:w-56"><option value="">Todos los estados</option><option v-for="item in states" :key="item" :value="item" class="capitalize">{{ item }}</option></select></div>
     <EmptyState v-if="!filtered.length" class="mt-7" title="No hay pedidos" message="Los nuevos pedidos aparecerán aquí." />
     <div v-else class="table-wrap mt-7"><table class="data-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Artículos</th><th>Total</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody>
-      <tr v-for="order in filtered" :key="order.id"><td class="font-bold">#{{ order.id }}</td><td>{{ order.perfiles?.nombre }} {{ order.perfiles?.apellido }}</td><td class="text-sm text-slate-500">{{ formatDate(order.creado_en) }}</td><td>{{ order.detalle_pedido?.reduce((sum, item) => sum + item.cantidad, 0) }}</td><td class="font-semibold">{{ formatCurrency(order.total) }}</td><td><StatusBadge :value="order.estado" /></td><td><select :value="order.estado" class="field min-w-38 py-2 text-sm capitalize" @change="change(order, $event)"><option v-for="item in states" :key="item" :value="item">{{ item }}</option></select></td></tr>
+      <tr v-for="order in filtered" :key="order.id"><td class="font-bold">#{{ order.id }}</td><td>{{ order.perfiles?.nombre }} {{ order.perfiles?.apellido }}</td><td class="text-sm text-slate-500">{{ formatDate(order.creado_en) }}</td><td>{{ order.detalle_pedido?.reduce((sum, item) => sum + item.cantidad, 0) }}</td><td class="font-semibold">{{ formatCurrency(order.total) }}</td><td><StatusBadge :value="order.estado" /></td><td><div class="flex flex-wrap gap-2"><select :value="order.estado" class="field min-w-38 py-2 text-sm capitalize" @change="change(order, $event)"><option v-for="item in states" :key="item" :value="item">{{ item }}</option></select><button type="button" class="btn-secondary" @click="invoiceOrder = order">Factura</button></div></td></tr>
     </tbody></table></div>
 
+    <OrderInvoiceDialog v-if="invoiceOrder" :order="invoiceOrder" @close="invoiceOrder = null" />
     <ModalDialog :open="modal" title="Registrar pedido" wide @close="modal = false">
       <form class="space-y-5" @submit.prevent="createOrder">
         <div><label class="label">Cliente</label><select v-model="customerId" class="field"><option v-for="customer in customers" :key="customer.id" :value="customer.id">{{ customer.nombre }} {{ customer.apellido }}</option></select></div>
