@@ -37,6 +37,21 @@ update public.perfiles set rol = 'administrador' where id = '<UUID_DEL_USUARIO>'
 - `npm run preview`: vista previa de `dist`.
 - `npm run deploy:cloudflare`: compila y publica en Cloudflare Workers.
 
+## Facturación electrónica de Costa Rica
+
+En **Administración → Pedidos → Factura**, abre un pedido pagado, enviado o entregado. Completa el receptor, el medio de pago y el CAByS, la unidad y el IVA de cada artículo. La actividad económica del receptor corresponde cuando requiere usar la factura para un crédito fiscal o gasto deducible.
+
+Revisa el emisor, el ambiente y el total antes de emitir. Consulta el estado con Hacienda y descarga los XML cuando la factura esté aceptada para entregarlos al receptor. El flujo cubre facturas nacionales al contado en colones con un medio de pago y entrega manual.
+
+Para habilitar el flujo, aplica la migración de facturación y despliega la función `hacienda-invoice` en un proyecto Supabase de pruebas. Configura estos secretos en el servidor:
+
+- `HACIENDA_BILLING_CONFIG`: JSON con `environment` (`sandbox` para pruebas), `branch` (3 dígitos), `terminal` (5 dígitos), `sequenceOffset` (último consecutivo ya utilizado, o 0), `supplier` (identificación del proveedor del sistema), `activity` (actividad del emisor de 6 dígitos) e `issuer`.
+- `issuer`: incluye `nombre`, `identificacion` con `tipo` y `numero`, `correoElectronico` y `ubicacion` con `provincia`, `canton`, `distrito` y `otrasSenas`.
+- `HACIENDA_USERNAME` y `HACIENDA_PASSWORD`: credenciales del IDP del ambiente configurado.
+- `HACIENDA_P12_BASE64` y `HACIENDA_P12_PIN`: certificado PKCS#12 en base64 y su PIN.
+
+Reserva una terminal para este flujo y mantén separados los proyectos de pruebas y producción. Si un envío queda por confirmar, consulta la misma clave en Hacienda antes de resolver el incidente. El MCP de DojoCoding puede preparar borradores desde Codex. La tienda usa su SDK desde la función de Supabase para firmar y emitir.
+
 ## Tipo de cambio USD/CRC
 
 Después de iniciar sesión, la administración y la tienda muestran la compra y la venta por dólar, con la fecha de referencia en Costa Rica. Si la cotización del día todavía no está disponible, se identifica la última cotización recibida de los siete días anteriores.
