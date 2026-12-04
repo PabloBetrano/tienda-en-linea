@@ -10,16 +10,9 @@ Vue 3 (Composition API y `<script setup>`), TypeScript estricto, Vite, Tailwind 
 
 ## Arquitectura
 
-- `src/components`: UI reutilizable, sin acceso directo a datos.
-- `src/views`: composición de páginas; delega persistencia a servicios.
-- `src/layouts`: estructuras visuales de rutas.
-- `src/services`: único punto de acceso a Supabase.
-- `src/stores`: sesión y estado compartido del cliente.
-- `src/router`: rutas, lazy loading y guards.
-- `src/config`: configuración validada.
-- `src/types`: contratos TypeScript, incluyendo base de datos.
-- `src/validations`: esquemas Zod de entrada.
-- `src/utils`: funciones puras.
+- `src/components` contiene UI reutilizable sin acceso directo a datos; `src/views` compone páginas; `src/layouts` define estructuras visuales.
+- `src/services` es el único punto de acceso a Supabase; `src/stores` mantiene sesión y estado compartido; `src/router` contiene rutas, lazy loading y guards.
+- `src/config` valida configuración; `src/types` define contratos TypeScript; `src/validations` contiene esquemas Zod; `src/utils` solo funciones puras.
 - `supabase/migrations`: cambios versionados de base de datos.
 - `supabase/functions`: operaciones privilegiadas ejecutadas en Supabase Edge Functions.
 
@@ -42,6 +35,30 @@ Vue 3 (Composition API y `<script setup>`), TypeScript estricto, Vite, Tailwind 
 - Operaciones de múltiples pasos (p. ej. crear pedido y descontar stock) deben ser transaccionales mediante función SQL/Edge Function.
 - La creación administrativa de usuarios debe pasar por `admin-create-client`; nunca importe una clave de servicio en Vue.
 - Las tablas de gestión nuevas deben integrar `ExportButtons` con columnas explícitas y datos filtrados de la vista.
+
+## Políticas de seguridad obligatorias
+
+- **Credenciales:** nunca coloque contraseñas en el código fuente.
+- **Credenciales:** nunca muestre API keys, tokens ni claves privadas.
+- **Credenciales:** use variables de entorno para las credenciales permitidas.
+- **Credenciales:** no lea archivos de credenciales sin autorización explícita.
+- **Base de datos:** use consultas parametrizadas.
+- **Base de datos:** no ejecute `DELETE`, `DROP` ni `TRUNCATE` sin autorización explícita.
+- **Base de datos:** aplique siempre el principio de mínimo privilegio.
+- **Base de datos:** no modifique bases de datos de producción.
+- **Desarrollo:** valide todos los datos ingresados por usuarios.
+- **Desarrollo:** implemente autenticación y autorización en toda función protegida.
+- **Desarrollo:** no instale dependencias sin autorización explícita.
+- **Desarrollo:** no deshabilite controles de seguridad.
+- **GitHub:** nunca suba archivos `.env`.
+- **GitHub:** no realice `git push` sin autorización explícita.
+- **GitHub:** revise vulnerabilidades antes de cada despliegue.
+- **Infraestructura:** no modifique servidores de producción.
+- **Infraestructura:** no deshabilite certificados SSL.
+- **Infraestructura:** no envíe información a servicios externos sin autorización explícita.
+- **Auditoría:** informe todas las vulnerabilidades encontradas.
+- **Auditoría:** clasifique cada riesgo por severidad.
+- **Auditoría:** solicite aprobación antes de aplicar correcciones críticas.
 
 ## Importación de productos
 
@@ -74,12 +91,6 @@ Vue 3 (Composition API y `<script setup>`), TypeScript estricto, Vite, Tailwind 
 
 ## Calidad
 
-Antes de entregar cambios ejecute:
-
-```bash
-npm run typecheck
-npm run lint
-npm run build
-```
+Antes de entregar cambios ejecute `npm run typecheck`, `npm run lint` y `npm run build`.
 
 Pruebe manualmente registro/ingreso, guards de cliente y administrador, CRUD afectado y comportamiento móvil. Mantenga el lockfile versionado y dependencias fijadas. No elimine archivos o migraciones sin revisar referencias y alcance.
